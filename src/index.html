@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unity Build Log</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <h1>Unity <span>Build Log</span></h1>
+      <small>Your notes across every tutorial — saved locally, organized by AI.</small>
+    </div>
+    <div class="head-right">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8CA0B3" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="searchInput" type="text" placeholder="Search all notes…">
+      </div>
+      <button class="btn-ghost" id="settingsBtn" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn-ghost" id="exportJsonBtn">⭳ Backup (.json)</button>
+    <button class="btn-ghost" id="exportMdBtn">⭳ Export notes (.md)</button>
+    <button class="btn-ghost" id="importBtn">⭱ Restore backup</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Videos</h2>
+      <div id="videoList"></div>
+    </aside>
+    <main>
+      <div class="card">
+        <h2>Log a note</h2>
+        <div class="field-row">
+          <div class="field" style="flex:1.4;min-width:180px;">
+            <label for="videoInput">Video</label>
+            <input id="videoInput" list="videoOptions" placeholder="e.g. Brackeys - Beginner Basics">
+            <datalist id="videoOptions"></datalist>
+          </div>
+          <div class="field short">
+            <label for="tsInput">Timestamp</label>
+            <input id="tsInput" class="mono" placeholder="12:34">
+          </div>
+          <div class="field short" style="flex:0 0 190px;">
+            <label for="catInput">Category</label>
+            <select id="catInput">
+              <option value="">AI decides ✨</option>
+              <option>Editor &amp; UI</option>
+              <option>GameObjects &amp; Components</option>
+              <option>Scripting (C#)</option>
+              <option>Physics</option>
+              <option>UI System</option>
+              <option>Assets &amp; Project Setup</option>
+              <option>Shortcuts &amp; Productivity</option>
+              <option>Gotchas</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field" style="min-width:100%;">
+            <label for="noteInput">What happened (rough notes are fine)</label>
+            <textarea id="noteInput" placeholder="e.g. added rigidbody, set mass 1, checked use gravity, explained why kinematic breaks physics collisions"></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" id="addBtn">Add entry</button>
+          <span class="status" id="statusMsg"></span>
+        </div>
+        <div class="savednote">Saved on this computer. AI organizing uses your Claude API key (Settings ⚙).</div>
+      </div>
+
+      <div class="section-title" id="entriesHeading">All notes</div>
+      <div id="entriesContainer"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-backdrop" id="settingsModal" style="display:none;">
+  <div class="modal">
+    <h2>Settings</h2>
+    <div class="field" style="margin-bottom:14px;">
+      <label for="apiKeyInput">Anthropic API key</label>
+      <input id="apiKeyInput" type="password" placeholder="sk-ant-…" autocomplete="off">
+      <p class="hint">Get one at console.anthropic.com. Stored only on this computer, never uploaded. Leave the AI category on manual if you don't want to use it.</p>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label for="modelInput">Model</label>
+      <select id="modelInput">
+        <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (cheapest, recommended)</option>
+        <option value="claude-sonnet-4-6">Claude Sonnet 4.6 (higher quality, pricier)</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="saveSettingsBtn">Save</button>
+      <button class="btn-ghost" id="testKeyBtn">Test key</button>
+      <button class="btn-ghost" id="closeSettingsBtn">Close</button>
+      <span class="status" id="settingsStatus"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Edit note modal -->
+<div class="modal-backdrop" id="editModal" style="display:none;">
+  <div class="modal">
+    <h2>Edit note</h2>
+    <div class="field-row">
+      <div class="field" style="flex:1.4;min-width:180px;">
+        <label for="editVideo">Video</label>
+        <input id="editVideo" list="videoOptions">
+      </div>
+      <div class="field short">
+        <label for="editTs">Timestamp</label>
+        <input id="editTs" class="mono" placeholder="12:34">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label for="editCat">Category</label>
+      <select id="editCat">
+        <option value="">AI decides ✨</option>
+        <option>Editor &amp; UI</option>
+        <option>GameObjects &amp; Components</option>
+        <option>Scripting (C#)</option>
+        <option>Physics</option>
+        <option>UI System</option>
+        <option>Assets &amp; Project Setup</option>
+        <option>Shortcuts &amp; Productivity</option>
+        <option>Gotchas</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label for="editNote">Note</label>
+      <textarea id="editNote" style="min-height:90px;"></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="editSaveAiBtn">Save &amp; reorganize with AI ✨</button>
+      <button class="btn-ghost" id="editSaveBtn">Save as-is</button>
+      <button class="btn-ghost" id="editCancelBtn">Cancel</button>
+      <span class="status" id="editStatus"></span>
+    </div>
+    <p class="hint">"Save &amp; reorganize" re-runs Claude on your edited text to refresh the summary and cleaned note. If you pick a specific category, that choice is kept; leave it on "AI decides" to let Claude re-categorize too.</p>
+  </div>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

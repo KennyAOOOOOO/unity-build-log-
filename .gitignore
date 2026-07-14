@@ -1,0 +1,24 @@
+# --- Dependencies (huge, auto-downloaded, never upload) ---
+node_modules/
+
+# --- Build output (auto-generated, never upload) ---
+dist/
+src/dist/
+src-tauri/target/
+src-tauri/gen/
+
+# --- Secrets: never let an API key reach GitHub ---
+# The app stores your key in the OS app-data folder, NOT in this project,
+# so it won't be committed. These lines are extra insurance in case you
+# ever add a local env or settings file here.
+.env
+.env.*
+*.local
+settings.json
+secrets.json
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
